@@ -1,0 +1,38 @@
+stages:
+  - test
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+cache:
+  paths:
+    - .cache/pip
+
+api_and_unit_tests:
+  image: python:3.12-slim
+  stage: test
+  before_script:
+    - python -m pip install --upgrade pip
+    - pip install -r requirements.txt
+  script:
+    - pytest tests/unit tests/api --alluredir=allure-results
+  artifacts:
+    when: always
+    paths:
+      - allure-results
+    expire_in: 7 days
+
+web_tests:
+  image: python:3.12-slim
+  stage: test
+  before_script:
+    - apt-get update && apt-get install -y wget unzip gnupg chromium chromium-driver
+    - python -m pip install --upgrade pip
+    - pip install -r requirements.txt
+  script:
+    - HEADLESS=true pytest tests/web --alluredir=allure-results
+  artifacts:
+    when: always
+    paths:
+      - allure-results
+    expire_in: 7 days
